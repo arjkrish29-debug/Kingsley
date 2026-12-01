@@ -62,10 +62,10 @@ header.top p{margin:4px 0 0;color:var(--bone300)}
 .herob:hover{transform:translateY(-5px) rotate(-.8deg)}
 .herob span{font-size:36px}.herob b{font-size:20px}.herob small{font-size:14px;opacity:.8}
 .play{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) 270px;align-items:start}
-.bcol{min-width:0;max-width:680px}
+.bcol{min-width:0;max-width:780px}
 .board{container-type:inline-size;display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%;border-radius:14px;overflow:hidden;user-select:none;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 6px rgba(255,255,255,.08);animation:rise .6s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}}
-.sq{position:relative;display:grid;place-items:center;background:var(--light);font-size:10.4cqw;line-height:1;cursor:pointer;transition:filter .12s}
+.sq{position:relative;display:grid;place-items:center;aspect-ratio:1/1;min-width:0;min-height:0;overflow:hidden;background:var(--light);font-size:10.4cqw;line-height:1;cursor:pointer;transition:filter .12s}
 .sq.d{background:var(--dark)}
 .sq:hover{filter:brightness(1.1)}
 .sq.last::before,.sq.sel::before,.sq.chk::before,.sq.hint::before{content:"";position:absolute;inset:0}
@@ -120,7 +120,20 @@ ol.moves .n{color:var(--bone500)}
 table{width:100%;border-collapse:collapse}td,th{padding:9px 8px;border-bottom:1px solid var(--ink700);text-align:left}
 .me{background:rgba(255,201,60,.14)}
 .tabs{display:none}
-@media(max-width:1000px){.play{grid-template-columns:1fr}}
+.bw{display:grid;grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto 24px;width:100%}
+.bw>.rk{grid-column:1;grid-row:1;display:flex;flex-direction:column}
+.bw>.board{grid-column:2;grid-row:1;align-self:start;grid-auto-rows:1fr}
+.bw>.fl{grid-column:2;grid-row:2;display:flex}
+.rk span,.fl span{flex:1;display:grid;place-items:center;font:700 clamp(12px,1.8vw,16px) system-ui;color:var(--bone300)}
+.nt{display:flex;align-items:center;justify-content:space-between;padding:10px 16px 0}
+.fb{background:var(--ink800);border:1px solid var(--ink700);border-radius:8px;padding:5px 10px;font-size:13px}
+.fb:hover{background:var(--ink700)}
+.lm{padding:10px 16px;font-size:14px;color:var(--bone300);border-bottom:1px solid var(--ink700);min-height:46px}
+.lm b{color:var(--bone100);font-size:16px}
+ol.moves{font-size:17px;max-height:340px}
+ol.moves li{grid-template-columns:2.8rem 1fr 1fr;padding:3px 0}
+.cur{background:var(--brass);color:#12151a;border-radius:6px;padding:0 6px;font-weight:700;width:fit-content}
+@media(max-width:1180px){.play{grid-template-columns:1fr}}
 @media(max-width:760px){.rail{display:none}main{padding-bottom:90px}
 .tabs{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink900);border-top:1px solid var(--ink700);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{flex:1;background:none;border:0;padding:9px 0;font-size:11px;color:var(--bone500);display:flex;flex-direction:column;align-items:center}
@@ -181,7 +194,7 @@ function stat(s){const L=legal(s),chk=inCheck(s);return{L,chk,mate:chk&&!L.lengt
 function san(s,m,L){const p=s.b[m.f],k=p.toLowerCase(),fn=x=>'abcdefgh'[x&7],rk=x=>8-(x>>3);let o;
  if(m.cs)o=m.t>m.f?'O-O':'O-O-O';else{const cap=s.b[m.t]!=='.'||m.ep;
   if(k==='p')o=(cap?fn(m.f)+'x':'')+fn(m.t)+rk(m.t)+(m.q?'=Q':'');
-  else{const amb=L.filter(x=>x!==m&&s.b[x.f]===p&&x.t===m.t);let d='';
+  else{const amb=L.filter(x=>!(x.f===m.f&&x.t===m.t)&&s.b[x.f]===p&&x.t===m.t);let d='';
    if(amb.length)d=amb.some(x=>(x.f&7)===(m.f&7))?(amb.some(x=>(x.f>>3)===(m.f>>3))?fn(m.f)+rk(m.f):rk(m.f)):fn(m.f);
    o=k.toUpperCase()+d+(cap?'x':'')+fn(m.t)+rk(m.t)}}
  const n=make(s,m);if(inCheck(n))o+=legal(n).length?'+':'#';return o}
@@ -212,7 +225,7 @@ const S={sound:sto.g('gh.snd',true),theme:sto.g('gh.th','ocean'),pcs:sto.g('gh.p
 const THEMES={ocean:['Ocean','#eaf6ff','#3a8fd6'],candy:['Candy','#ffe3f1','#e0529c'],sunset:['Sunset','#ffe9b8','#f2733a'],moss:['Moss','#e4ecc9','#5e8f4a'],violet:['Violet','#ece4ff','#7c5ce0'],walnut:['Walnut','#f0d9b5','#a1703f']};
 const PCS={ivory:['Ivory and Ink','#fff7e0','#1c1c24','#1b1b1b','#f4f4f4'],gold:['Gold and Navy','#ffd34d','#1d2b64','#5b3a00','#cfe0ff'],pink:['Pink and Teal','#ff8fc7','#0e7c86','#5a0f3a','#c9fbff']};
 const NAV=[['play','⚔','Play'],['puzzles','✦','Puzzles'],['learn','♗','Learn'],['analysis','∑','Analysis'],['watch','▶','Watch'],['social','☺','Social'],['coach','🎓','Coach']];
-const MBLURB={play:'Pick a bot, a color and a clock',puzzles:'Rated puzzles and Puzzle Rush',learn:'Train openings with spaced repetition',analysis:'Engine eval, top lines, FEN import',watch:'Live-style games to follow',social:'Ratings, friends, clubs, forums',coach:'Get feedback on any game you played'};
+const MBLURB={play:'Pick a bot, a color and a clock',puzzles:'Rated puzzles and Puzzle Rush',learn:'Train openings with spaced repetition',analysis:'Engine eval, top lines, FEN import',watch:'Live-style games to follow',social:'10,000,000 players, 400 clubs, friends',coach:'Get feedback on any game you played'};
 let ac;function beep(f=440,d=.07){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function applyLook(){const t=THEMES[S.theme],p=PCS[S.pcs],r=document.documentElement.style;
  r.setProperty('--light',t[1]);r.setProperty('--dark',t[2]);r.setProperty('--pw',p[1]);r.setProperty('--pb',p[2]);r.setProperty('--ow',p[3]);r.setProperty('--ob',p[4]);
@@ -230,14 +243,18 @@ const defTools=`<button class="btn b5" data-act="best">💡 Best move</button><b
 function render(){const el=$('#board');if(!el||!G)return;const{s,sel,targets,last,flip,hint}=G,chk=inCheck(s)?kingSq(s.b,s.t):-1;let h='';
  for(let i=0;i<64;i++){const r=flip?7-(i>>3):i>>3,f=flip?7-(i&7):i&7,q=r*8+f,p=s.b[q];
   const c=['sq',(r+f)%2?'d':'',q===sel?'sel':'',last&&(last.f===q||last.t===q)?'last':'',q===chk?'chk':'',targets.includes(q)?'tgt'+(p!=='.'?' cap':''):'',q===hint?'hint':''].join(' ');
-  h+=`<div class="${c}" data-q="${q}" ${p!=='.'?'draggable="true"':''} role="gridcell" aria-label="${sqn(q)}">${(i&7)===0?`<i class="co r">${8-r}</i>`:''}${i>55?`<i class="co f">${'abcdefgh'[f]}</i>`:''}${p!=='.'?`<span class="p ${p<'a'?'w':'b'}${last&&last.t===q&&G.hist.length?' land':''}">${GL[p.toLowerCase()]}\uFE0E</span>`:''}</div>`}
+  h+=`<div class="${c}" data-q="${q}" ${p!=='.'?'draggable="true"':''} role="gridcell" aria-label="${sqn(q)}">${p!=='.'?`<span class="p ${p<'a'?'w':'b'}${last&&last.t===q&&G.hist.length?' land':''}">${GL[p.toLowerCase()]}\uFE0E</span>`:''}</div>`}
  el.innerHTML=h;
+ if(!el.parentElement.classList.contains('bw')){const w=document.createElement('div');w.className='bw';el.parentElement.insertBefore(w,el);w.innerHTML='<div class="rk" id="rk"></div><div class="fl" id="fl"></div>';w.appendChild(el)}
+ $('#rk').innerHTML=Array.from({length:8},(_,k)=>`<span>${flip?k+1:8-k}</span>`).join('');$('#fl').innerHTML=Array.from({length:8},(_,k)=>`<span>${'abcdefgh'[flip?7-k:k]}</span>`).join('');
+ const st0=$('#status');if(st0){let lm=$('#lm');if(!lm){lm=document.createElement('div');lm.id='lm';lm.className='lm';st0.insertAdjacentElement('afterend',lm)}
+  const L0=G.hist[G.hist.length-1];lm.innerHTML=L0&&last?`Last move: <b>${fig(L0.san)}</b> ${descMove(L0.san,last)}`:'Moves appear here as you play.'}
  el.onclick=e=>{const q=e.target.closest('.sq');if(q)sqClick(+q.dataset.q)};
  el.ondragstart=e=>{const q=e.target.closest('.sq');if(q){selectSq(+q.dataset.q);e.dataTransfer.setData('text/plain','x')}};
  el.ondragover=e=>e.preventDefault();
  el.ondrop=e=>{e.preventDefault();const q=e.target.closest('.sq');if(q)tryTo(+q.dataset.q)};
  const st=$('#status');if(st){const x=stat(s);st.textContent=G.msg||(x.mate?`Checkmate. ${s.t==='w'?'Black':'White'} wins.`:x.stale?'Stalemate. Draw.':`${s.t==='w'?'White':'Black'} to move${x.chk?' (check)':''}`)}
- const mv=$('#moves');if(mv){let li='';for(let i=0;i<G.hist.length;i+=2)li+=`<li><span class="n">${i/2+1}.</span><span>${G.hist[i].san}</span><span>${G.hist[i+1]?G.hist[i+1].san:''}</span></li>`;mv.innerHTML=li||'<li style="display:block;color:var(--bone500)">Make a move to begin.</li>';mv.scrollTop=mv.scrollHeight}}
+ const mv=$('#moves');if(mv){if(!$('#nt'))mv.insertAdjacentHTML('beforebegin','<div class="nt" id="nt"><b>Moves</b><button class="fb" data-act="fig" id="figb"></button></div>');$('#figb').textContent=S.fig?'Show letters (Nf3)':'Show pieces (♘f3)';let li='';for(let i=0;i<G.hist.length;i+=2)li+=`<li><span class="n">${i/2+1}.</span><span class="${i===G.hist.length-1?'cur':''}">${fig(G.hist[i].san)}</span><span class="${i+1===G.hist.length-1?'cur':''}">${G.hist[i+1]?fig(G.hist[i+1].san):''}</span></li>`;mv.innerHTML=li||'<li style="display:block;color:var(--bone500)">Make a move to begin.</li>';mv.scrollTop=mv.scrollHeight}}
 function selectSq(q){if(G.lock)return;const own=G.s.b[q]!=='.'&&((G.s.b[q]<'a')===(G.s.t==='w'));
  if(own&&(G.side==='both'||G.side===G.s.t)){G.sel=q;G.targets=legal(G.s).filter(m=>m.f===q).map(m=>m.t)}else{G.sel=null;G.targets=[]}render()}
 function tryTo(q){if(G.lock||G.sel==null||!G.targets.includes(q)){G.sel=null;G.targets=[];render();return}
@@ -246,6 +263,11 @@ function sqClick(q){if(G.lock)return;if(G.sel!=null&&G.targets.includes(q))retur
 function play(m,silent){const s=G.s,L=legal(s),sn=san(s,m,L),cap=s.b[m.t]!=='.'||!!m.ep;
  G.s=make(s,m);G.hist.push({m,san:sn,s:G.s,cap});G.last=m;G.sel=null;G.targets=[];G.hint=-1;G.msg='';beep(cap?300:520);render();if(!silent)G.onMove(m,sn)}
 function undoN(n){for(let i=0;i<n&&G.hist.length;i++)G.hist.pop();const l=G.hist[G.hist.length-1];G.s=l?l.s:G.s0;G.last=l?l.m:null;G.sel=null;G.targets=[];G.msg='';render()}
+const PN={p:'Pawn',n:'Knight',b:'Bishop',r:'Rook',q:'Queen',k:'King'},FG={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘'};
+S.fig=sto.g('gh.fig',true);
+const fig=sn=>S.fig?sn.replace(/^[KQRBN]/,c=>FG[c]+'\uFE0E').replace(/=([QRBN])/,(m,c)=>'='+FG[c]+'\uFE0E'):sn;
+function descMove(sn,m){if(m.cs)return`King castles ${m.t>m.f?'kingside':'queenside'}.`;const pc=G.s.b[m.t].toLowerCase();
+ return`${m.q?'Pawn promotes to Queen':PN[pc]} ${sqn(m.f)} to ${sqn(m.t)}${sn.includes('x')?', capturing a piece':''}${sn.endsWith('#')?'. Checkmate!':sn.endsWith('+')?'. Check!':'.'}`}
 const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 
 /* ============ NAV + ROUTER ============ */
@@ -266,7 +288,12 @@ const pick=a=>a[Math.random()*a.length|0];
 ACT.rlook=()=>{S.theme=pick(Object.keys(THEMES));S.pcs=pick(Object.keys(PCS));sto.s('gh.th',S.theme);sto.s('gh.pcs',S.pcs);applyLook()};
 ACT.best=()=>{if(!G||G.lock||stat(G.s).L.length===0)return;const m=pickMove(G.s,4);if(m){G.sel=m.f;G.targets=[m.t];G.hint=m.f;render()}};
 ACT.pgn=()=>{if(!G||!G.hist.length)return;let o='';G.hist.forEach((h,i)=>{o+=(i%2?'':(i/2+1)+'. ')+h.san+' '});try{navigator.clipboard.writeText(o.trim())}catch(e){}G.msg='PGN copied: '+o.trim().slice(0,60);render()};
-ACT.draw=()=>{if(P.over||G.lock)return;const e=G.s.t===P.me?-ev(G.s):ev(G.s);if(e<=40)endGame('draw','Draw agreed.');else say('No draw. I like my position.')};
+ACT.draw=()=>{if(P.over||G.lock)return;const n=G.hist.length,no=t=>{say(t);G.msg=P.bot.name+' declines the draw.';render()};
+ if(P.drawAt!=null&&n-P.drawAt<10)return no('Ask me again in a few moves.');P.drawAt=n;
+ const e=G.s.t===P.me?-ev(G.s):ev(G.s);
+ if(n<30)return no('It is far too early to agree a draw.');
+ if(e<=-150||(Math.abs(e)<=60&&Math.random()<(n>=60?.6:.35)))endGame('draw','Draw agreed.');
+ else no(e>60?'I am doing well. No draw.':'I would rather play on.')};
 ACT.lnreset=()=>{sto.s('gh.srs',{});route()};
 ACT.zrand=()=>{Z.th=pick(PTH);VIEWS.puzzles()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.v,b)});
@@ -293,7 +320,7 @@ const BOTS=[
 const TCS=[['0','Unlimited'],['60','Bullet 1 min'],['180','Blitz 3 min'],['600','Rapid 10 min'],['1800','Classical 30 min']];
 let P={bot:BOTS[0],side:'w',tc:'0',stage:'setup'};
 ACT.bot=v=>{P.bot=BOTS.find(b=>b.id==v);VIEWS.play()};ACT.side=v=>{P.side=v;VIEWS.play()};ACT.tc=v=>{P.tc=v;VIEWS.play()};
-ACT.start=()=>{const me=P.side==='r'?(Math.random()<.5?'w':'b'):P.side;P.me=me;P.over=null;P.stage='game';P.tcs=+P.tc;P.clk={w:P.tcs*1000,b:P.tcs*1000};P.chat=P.bot.say[0];
+ACT.start=()=>{const me=P.side==='r'?(Math.random()<.5?'w':'b'):P.side;P.me=me;P.over=null;P.drawAt=null;P.stage='game';P.tcs=+P.tc;P.clk={w:P.tcs*1000,b:P.tcs*1000};P.chat=P.bot.say[0];
  newG({side:me,flip:me==='b',onMove:botAfter});route();if(me==='b')botMove()};
 ACT.newgame=()=>{P.stage='setup';route()};
 ACT.resign=()=>{if(!P.over)endGame('lose','You resigned.')};
@@ -546,6 +573,10 @@ function coachDone(fen,states,plies,res,me,opp){const n=plies.length,st={w:{n:0,
  if(!my.c.Blunder&&!my.c.Mistake)tips.push('No mistakes or blunders. Try a stronger bot for your next game.');
  if(plies.length&&stat(states[n]).mate)tips.push(`The game ended in checkmate. ${states[n].t==='w'?'Black':'White'} delivered it.`);
  const row=(l,k)=>`<tr><td>${l}</td><td>${st.w.c[k]||0}</td><td>${st.b.c[k]||0}</td></tr>`;
+ const myPl=plies.map((p,i)=>({p,i})).filter(x=>x.p.side===me),avgAcc=q=>q.length>=3?Math.round(100*Math.exp(-(q.reduce((s,x)=>s+x.p.loss,0)/q.length)/300)):null;
+ {const bl=my.c.Blunder||0,mi=my.c.Mistake||0,h=sto.g('gh.rev',[]);
+  h.push({t:Date.now(),acc:my.acc,open:avgAcc(myPl.filter(x=>x.i<20)),mid:avgAcc(myPl.filter(x=>x.i>=20&&x.i<60)),end:avgAcc(myPl.filter(x=>x.i>=60)),tac:Math.round(100*Math.max(0,1-(bl*3+mi*1.5)/Math.max(10,my.n))),res:avgAcc(myPl.filter(x=>res[x.i].best<-150))});
+  sto.s('gh.rev',h.slice(-20));const ci=$('#cins');if(ci)ci.innerHTML=insightsHTML()}
  const gp=w.map((v,i)=>`${(n?i/n*300:0).toFixed(1)},${(40-40*Math.tanh(v/600)).toFixed(1)}`).join(' ').split(' ');
  const dots=plies.map((p,i)=>p.cls[0]==='Mistake'||p.cls[0]==='Blunder'?`<circle cx="${gp[i+1].split(',')[0]}" cy="${gp[i+1].split(',')[1]}" r="3" fill="${p.cls[2]}"/>`:'').join('');
  $('#cres').innerHTML=`<div class="play"><div class="bcol"><div class="board" id="board" role="grid"></div>
@@ -555,12 +586,13 @@ function coachDone(fen,states,plies,res,me,opp){const n=plies.length,st={w:{n:0,
  <div class="panel"><div class="status" id="status" aria-live="polite"></div><div class="pad"><h2>${head}</h2><table><tr><th></th><th>White${me==='w'?' (you)':''}</th><th>Black${me==='b'?' (you)':''}</th></tr><tr><td>Accuracy</td><td>${st.w.acc}%</td><td>${st.b.acc}%</td></tr>${row('Best moves','Best')}${row('Good','Good')}${row('Inaccuracies','Inaccuracy')}${row('Mistakes','Mistake')}${row('Blunders','Blunder')}</table>
  ${tips.map(t=>`<p>${t}</p>`).join('')}<button class="btn b3" data-act="go" data-v="learn">♗ Practice openings</button></div></div></div>
  <h2 class="sec">Key moments</h2><div class="cards">${key.map(x=>`<div class="card" style="--c:${x.p.cls[2]}"><h2>Move ${Math.floor(x.i/2)+1}: ${x.p.san} ${x.p.cls[1]}</h2><p>${x.p.note}</p><button class="btn b2" data-act="cgo" data-v="${x.i+1}">Show on board</button></div>`).join('')||'<p class="muted">No big slips from your side. Well played.</p>'}</div>
- <h2 class="sec">All moves</h2><div class="chips">${plies.map((p,i)=>`<button class="mv" data-act="cgo" data-v="${i+1}" style="border-color:${p.cls[2]}">${i%2===0?Math.floor(i/2)+1+'. ':''}${p.san} ${p.cls[1]}</button>`).join('')}</div>`;
+ <h2 class="sec">All moves</h2><div class="chips">${plies.map((p,i)=>`<button class="mv" data-act="cgo" data-v="${i+1}" style="border-color:${p.cls[2]}">${i%2===0?Math.floor(i/2)+1+'. ':''}${fig(p.san)} ${p.cls[1]}</button>`).join('')}</div>`;
  newG({s:states[0],flip:me==='b',lock:true});cShow(0);$('#cres').scrollIntoView({behavior:'smooth',block:'start'})}
 function cShow(k){if(!C||!G)return;C.k=k;G.s=C.states[k];G.last=k?C.plies[k-1].m:null;G.sel=null;G.targets=[];G.hint=-1;G.hist=C.plies.slice(0,k);
  G.msg=k?C.plies[k-1].note:'Start of the game. Use Next or drag the slider.';render();
  const sl=$('#cslide');if(sl)sl.value=k;const x=C.n?k/C.n*300:0,c=$('#ccur');if(c){c.setAttribute('x1',x);c.setAttribute('x2',x)}
  document.querySelectorAll('.mv').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===k))}
+ACT.fig=()=>{S.fig=!S.fig;sto.s('gh.fig',S.fig);if(G)render();if(C)document.querySelectorAll('.mv').forEach((b,i)=>{b.innerHTML=(i%2===0?Math.floor(i/2)+1+'. ':'')+fig(C.plies[i].san)+' '+C.plies[i].cls[1]})};
 ACT.cgo=v=>cShow(+v);ACT.cprev=()=>cShow(Math.max(0,C.k-1));ACT.cnext=()=>cShow(Math.min(C.n,C.k+1));
 ACT.cme=v=>{CM.me=v;document.querySelectorAll('[data-act=cme]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))};
 ACT.clast=()=>{const l=sto.g('gh.last',null);if(!l)return;ACT.cme(l.me||'w');coachRun(l.fen||START,l.moves,CM.me,l.opp)};
@@ -568,11 +600,67 @@ ACT.cpaste=()=>{const p=parsePgn($('#cpgn').value);coachRun(p.fen,p.moves,CM.me,
 ACT.tocoach=()=>{if(!G||!G.hist.length)return;sto.s('gh.last',{fen:toFen(G.s0),moves:G.hist.map(h=>h.san),me:location.hash==='#/play'&&P.me?P.me:'w',opp:location.hash==='#/play'?P.bot.name:''});CM.auto=true;location.hash='#/coach'};
 VIEWS.coach=()=>{const l=sto.g('gh.last',null);C=null;
  $('#view').innerHTML=`<header class="top"><h1>Coach</h1><p>Get feedback on your game. Coach checks every move, tags it, and tells you where the game turned.</p></header>
+ <div id="cins" style="margin-bottom:20px">${insightsHTML()}</div>
  <div class="panel pad"><b>I played</b> ${chips('cme',[['w','♔ White'],['b','♚ Black']],CM.me)}<div style="height:12px"></div>
  ${l?`<button class="cta" data-act="clast">🎓 Review my last game (${l.moves.length} moves${l.opp?' vs '+l.opp:''})</button>`:'<p class="muted">Play a game against a bot and it will appear here, or paste moves below.</p>'}
  <div style="height:16px"></div><label for="cpgn"><b>Or paste a game</b></label><textarea class="txt" id="cpgn" rows="4" placeholder="Paste a PGN or moves like: 1. e4 e5 2. Nf3 Nc6 3. Bb5"></textarea><button class="btn b3" data-act="cpaste">📋 Review pasted game</button>
  <p class="muted">Coach uses the built-in engine, which looks two moves ahead. Treat it as a friendly guide, not a grandmaster.</p></div><div id="cres" style="margin-top:20px"></div>`;
  if(CM.auto){CM.auto=false;ACT.clast()}};
+/* ---- Coach skill report (Aimchess-style) ---- */
+function radar(v,lab){const cx=130,cy=120,r=80,pt=(i,k)=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+Math.cos(a)*r*k/100,cy+Math.sin(a)*r*k/100]},f=p=>p.map(n=>n.toFixed(1)).join(','),poly=k=>v.map((_,i)=>f(pt(i,k))).join(' ');
+ return`<svg viewBox="0 0 260 240" role="img" aria-label="Skill radar" style="width:100%;max-width:300px">${[33,66,100].map(k=>`<polygon points="${poly(k)}" fill="none" stroke="#3a4250"/>`).join('')}<polygon points="${v.map((x,i)=>f(pt(i,Math.max(8,x)))).join(' ')}" fill="rgba(79,227,200,.35)" stroke="#4fe3c8" stroke-width="2"/>${lab.map((l,i)=>{const[x,y]=pt(i,125);return`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" fill="#cfc9b9" font-size="11" text-anchor="middle">${l} ${v[i]}</text>`}).join('')}</svg>`}
+function insightsHTML(){const h=sto.g('gh.rev',[]);
+ if(!h.length)return'<div class="panel pad"><h2>Your skill report</h2><p class="muted">Review a game below and Coach starts building your report: five skill scores, an accuracy trend and a practice plan.</p></div>';
+ const last=h.slice(-10),avg=k=>{const v=last.map(x=>x[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null},A=avg('acc'),
+  keys=[['open','Openings'],['mid','Middlegame'],['end','Endgames'],['tac','Tactics'],['res','Resilience']],use=keys.map(([k])=>{const v=avg(k);return v==null?A:v}),
+  score=Math.round(use.reduce((a,b)=>a+b,0)/5),low=use.indexOf(Math.min(...use)),
+  plan=[['♗ Train openings','Your openings score is lowest. Drill a few lines in Learn.'],['⚔ Play a longer game','Middlegames cost you the most. Play a rapid game, then review it.'],['✦ Endgame puzzles','Endgames need work. Try the Endgames puzzles.'],['✦ Tactics puzzles','Tactics are your weak spot. Solve a few puzzles every day.'],['⚔ Play a bot','Practice fighting back from worse positions.']][low],
+  tr=h.map((x,i)=>`${(h.length>1?i/(h.length-1)*300:150).toFixed(1)},${(56-x.acc*.52).toFixed(1)}`).join(' ');
+ return`<div class="panel pad"><h2>Your skill report</h2><p class="muted">Based on your last ${last.length} reviewed game${last.length>1?'s':''}.</p>
+ <div style="display:flex;flex-wrap:wrap;gap:20px;align-items:center"><div style="flex:1 1 260px">${radar(use,keys.map(k=>k[1]))}</div>
+ <div style="flex:1 1 260px"><div class="clk" style="font-size:36px;display:inline-block">${score}</div> <b>Kingsley score</b>
+ ${keys.map((k,i)=>`<div style="margin-top:8px">${k[1]} <b>${use[i]}</b><div class="evbar" style="margin:2px 0 0"><i style="width:${use[i]}%"></i></div></div>`).join('')}</div></div>
+ <svg viewBox="0 0 300 60" role="img" aria-label="Accuracy trend" style="width:100%;margin-top:12px;border-radius:10px;background:#1c1c24"><polyline points="${tr}" fill="none" stroke="#ffc93c" stroke-width="2"/></svg><p class="muted">Accuracy of each reviewed game, oldest to newest.</p>
+ <p><b>Focus area: ${keys[low][1]}.</b> ${plan[1]}</p><button class="cta" data-act="plan" data-v="${low}">${plan[0]}</button></div>`}
+ACT.plan=v=>{v=+v;if(v===2)Z.th='Endgames';if(v===3)Z.th='All';ACT.go(['learn','play','puzzles','puzzles','play'][v])};
+
+/* ---- Social: 10,000,000 simulated players and 400 clubs ---- */
+const NP=1e7,PL={off:0,q:'',found:[],busy:false},CL={q:'',n:12};
+const hash=i=>{let x=Math.imul(i+1,0x9E3779B1)>>>0;x^=x>>>15;x=Math.imul(x,0x85EBCA6B)>>>0;x^=x>>>13;return x>>>0};
+const ADJ=['Swift','Silent','Brave','Clever','Crimson','Golden','Lucky','Mighty','Neon','Royal','Sneaky','Stormy','Cosmic','Frosty','Gentle','Wild','Iron','Mystic','Rapid','Shadow','Sunny','Tiny','Velvet','Witty'],
+ NOUN=['Rook','Knight','Bishop','Queen','King','Pawn','Gambit','Castle','Fork','Pin','Tempo','Zugzwang','Opening','Endgame','Blitz','Check','Mate','Fianchetto','Sac','Outpost','Dragon','Falcon','Tiger','Panda'],
+ FLAGS=['🇺🇸','🇮🇳','🇧🇷','🇷🇺','🇩🇪','🇫🇷','🇪🇸','🇨🇳','🇯🇵','🇹🇷','🇵🇱','🇦🇷','🇳🇴','🇬🇧','🇮🇹','🇲🇽','🇵🇭','🇳🇬','🇪🇬','🇰🇷','🇺🇦','🇨🇦','🇦🇺','🇳🇱'];
+const nameOf=i=>{const h=hash(i);return ADJ[h%24]+NOUN[(h>>>5)%24]+(hash(i+99991)%1000)};
+const player=i=>{const h=hash(i+7);return{rank:i+1,name:nameOf(i),rating:Math.round(2850-2450*Math.pow(i/NP,.45)),flag:FLAGS[(h>>>11)%24],online:(h>>>7)%5===0}};
+const myRank=()=>Math.max(1,Math.min(NP,Math.round(NP*Math.pow(Math.max(0,Math.min(1,(2850-S.rating)/2450)),1/.45))+1));
+function renderPl(){const t=$('#ptab');if(!t)return;const rows=PL.q?PL.found:Array.from({length:25},(_,k)=>player(PL.off+k)),me=myRank();
+ t.innerHTML=rows.map(p=>`<tr class="${p.rank===me?'me':''}"><td>#${p.rank.toLocaleString()}</td><td>${p.flag} ${p.name} ${p.online?'<span title="Online">🟢</span>':''}</td><td>${p.rating}</td><td><button class="btn b1" style="padding:4px 10px;font-size:13px" data-act="addfv" data-v="${p.name}">➕ Friend</button></td></tr>`).join('')||`<tr><td colspan="4" class="muted">${PL.busy?'Searching…':'No players found.'}</td></tr>`;
+ $('#ppos').textContent=PL.q?`${PL.found.length} match${PL.found.length===1?'':'es'}${PL.busy?' so far, still searching…':''}`:`Ranks ${(PL.off+1).toLocaleString()} to ${(PL.off+25).toLocaleString()} of ${NP.toLocaleString()}`}
+ACT.pgo=v=>{PL.q='';PL.found=[];const d={top:0,prev:PL.off-25,next:PL.off+25,p10k:PL.off+1e4,p1m:PL.off+1e6,me:myRank()-12}[v];PL.off=Math.max(0,Math.min(NP-25,d));renderPl()};
+ACT.psearch=()=>{const q=$('#psq').value.trim();if(!q)return ACT.pgo('top');
+ if(/^#?\d+$/.test(q)){PL.q='';PL.off=Math.max(0,Math.min(NP-25,+q.replace('#','')-13));return renderPl()}
+ PL.q=q.toLowerCase();PL.found=[];PL.busy=true;let i=0;const tok=PL.q;
+ const go=()=>{if(PL.q!==tok)return;const end=Math.min(NP,i+200000);for(;i<end&&PL.found.length<25;i++)if(nameOf(i).toLowerCase().includes(tok))PL.found.push(player(i));
+  PL.busy=i<NP&&PL.found.length<25;renderPl();if(PL.busy)T.push(setTimeout(go,0))};go()};
+ACT.addfv=(v,b)=>{const f=sto.g('gh.fr',['TacticTom','EndgameElena']);if(!f.includes(v))f.push(v);sto.s('gh.fr',f);b.textContent='✓ Added';b.disabled=true};
+const CLA=['Blitz','Rook','Knight','Pawn','Bishop','Queen','King','Gambit','Endgame','Opening','Tactics','Zugzwang','Checkmate','Castle','Fork','Pin','Skewer','Fianchetto','Sicilian','Midnight'],
+ CLB=['Brawlers','Masters','Society','Lab','Academy','Legends','Rebels','Wizards','Warriors','Club','Guild','Squad','Dojo','Union','League','Hunters','Explorers','Crew','Titans','Circle'],
+ CDESC=['Friendly games every evening','Daily puzzle races','Opening theory deep dives','Endgame study group','Beginners welcome','Weekend arena tournaments','Rapid ladder and coaching','Blunder-check support group'];
+const CLUBX=Array.from({length:400},(_,i)=>({name:CLA[i%20]+' '+CLB[(i/20|0)%20],desc:CDESC[hash(i)%8],members:800+hash(i+5)%250000})).sort((a,b)=>b.members-a.members);
+function clHTML(){const jn=sto.g('gh.cl',[]),a=CLUBX.filter(c=>c.name.toLowerCase().includes(CL.q.toLowerCase()));
+ return a.slice(0,CL.n).map(c=>`<div class="card" style="--c:#4cd97b"><h2>${c.name}</h2><p>${c.desc}</p><span class="muted">${c.members.toLocaleString()} members</span><div style="height:10px"></div><button class="btn ${jn.includes(c.name)?'b3':'b2'}" data-act="cjoin" data-v="${c.name}">${jn.includes(c.name)?'✓ Joined':'Join'}</button></div>`).join('')+(a.length>CL.n?`<button class="btn b1" data-act="cmore">Show more (${a.length-CL.n} left)</button>`:'')||'<p class="muted">No clubs match.</p>'}
+function CLq(v){CL.q=v;CL.n=12;$('#clist').innerHTML=clHTML()}
+ACT.cjoin=(v,b)=>{const j=sto.g('gh.cl',[]),on=j.includes(v);sto.s('gh.cl',on?j.filter(x=>x!==v):j.concat(v));b.textContent=on?'Join':'✓ Joined';b.className='btn '+(on?'b2':'b3')};
+ACT.cmore=()=>{CL.n+=12;$('#clist').innerHTML=clHTML()};
+VIEWS.social=()=>{const fr=sto.g('gh.fr',['TacticTom','EndgameElena']);PL.q='';PL.found=[];
+ $('#view').innerHTML=`<header class="top"><h1>Social</h1><p>${NP.toLocaleString()} players and ${CLUBX.length} clubs. They are simulated in your browser to show how the full site would feel; they are not real accounts.</p></header>
+ <div class="panel pad"><b>You:</b> rating ${S.rating}, ranked about #${myRank().toLocaleString()} of ${NP.toLocaleString()}. Win bot games to climb.</div>
+ <h2 class="sec">Players</h2><div class="panel pad"><input class="txt" id="psq" aria-label="Search players" placeholder="Search a name, or type a rank like 250000" onkeydown="if(event.key==='Enter')ACT.psearch()">
+ <div class="tools" style="padding:0 0 8px"><button class="btn b3" data-act="psearch">🔍 Search</button><button class="btn b1" data-act="pgo" data-v="top">🏆 Top</button><button class="btn b2" data-act="pgo" data-v="prev">◀ Prev</button><button class="btn b2" data-act="pgo" data-v="next">Next ▶</button><button class="btn b5" data-act="pgo" data-v="p10k">+10,000</button><button class="btn b5" data-act="pgo" data-v="p1m">+1,000,000</button><button class="btn b4" data-act="pgo" data-v="me">📍 Find me</button></div>
+ <p class="muted" id="ppos"></p><div style="overflow-x:auto"><table><tbody id="ptab"></tbody></table></div></div>
+ <h2 class="sec">Clubs</h2><input class="txt" aria-label="Search clubs" placeholder="Search ${CLUBX.length} clubs" oninput="CLq(this.value)"><div class="cards" id="clist">${clHTML()}</div>
+ <div class="cards" style="margin-top:26px"><div class="card" style="--c:#3fb6ff"><h2>Friends</h2>${fr.map(f=>`<div class="line"><span style="flex:1">🙂 ${f}</span><button class="btn b4" style="padding:4px 10px;font-size:13px" data-act="rmf" data-v="${f}">Remove</button></div>`).join('')||'<p>No friends yet. Add players from the list above.</p>'}<input class="txt" id="fin" placeholder="Username"><button class="btn b1" data-act="addf">➕ Add friend</button></div>
+ <div class="card" style="--c:#ff7eb6"><h2>Forum</h2>${FORUM.map(([t,n])=>`<div class="line"><span style="flex:1">${t}</span><span class="muted">${n} replies</span></div>`).join('')}</div></div>`;renderPl()};
 
 buildNav('');route();
 </script>
