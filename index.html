@@ -17,6 +17,9 @@ input{font:inherit}
 .topbar{display:flex;align-items:center;gap:14px;padding:12px clamp(14px,3vw,28px);background:linear-gradient(90deg,#3a1d6e,#1d3f7a 55%,#12151a);border-bottom:2px solid rgba(255,201,60,.5)}
 .topbar b{font:600 clamp(26px,4vw,36px) Newsreader,Georgia,serif;letter-spacing:.01em;background:linear-gradient(90deg,#ffc93c,#ff7eb6,#b388ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .topbar span:last-child{color:var(--bone300);font-size:14px}
+.topbar>span:not(.logo){color:var(--bone300);font-size:14px}
+.topbar .account-btn{margin-left:auto;border:1px solid rgba(255,201,60,.55);border-radius:10px;padding:8px 13px;background:rgba(18,21,26,.35);color:var(--bone100);font-weight:700;white-space:nowrap}
+.topbar .account-btn:hover{background:rgba(255,201,60,.14)}
 .app{display:flex;min-height:100%}
 .rail{width:240px;flex:none;background:var(--ink900);border-right:1px solid var(--ink700);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;transition:width .2s}
 .rail.min{width:72px}
@@ -142,7 +145,7 @@ ol.moves li{grid-template-columns:2.8rem 1fr 1fr;padding:3px 0}
 </style>
 </head>
 <body>
-<header class="topbar"><span class="logo">♚</span><b>Kingsley</b><span>Play, learn and train chess</span></header>
+<header class="topbar"><span class="logo">♚</span><b>Kingsley</b><span>Play, learn and train chess</span><button class="account-btn" id="profileBtn" data-act="go" data-v="account">♙ Profile / Log in</button></header>
 <div class="app">
   <aside class="rail" id="rail" aria-label="Primary">
     <div class="brand"><span class="logo">♚</span><span class="bt">Kingsley</span></div>
@@ -221,11 +224,11 @@ function pickMove(s,lvl){const L=legal(s);if(!L.length)return null;const rnd=a=>
 const $=s=>document.querySelector(s),T=[];
 const clearT=()=>{T.splice(0).forEach(id=>{clearInterval(id);clearTimeout(id)})};
 const sto={g(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const S={sound:sto.g('gh.snd',true),theme:sto.g('gh.th','ocean'),pcs:sto.g('gh.pcs','ivory'),rating:sto.g('gh.r',1200),xp:sto.g('gh.xp',0),prating:sto.g('gh.pr',1000)};
+const S={sound:sto.g('gh.snd',true),theme:sto.g('gh.th','ocean'),pcs:sto.g('gh.pcs','ivory'),rating:sto.g('gh.r',1200),xp:sto.g('gh.xp',0),prating:sto.g('gh.pr',1000),profile:sto.g('gh.profile',null),stats:sto.g('gh.stats',{wins:0,losses:0,draws:0,games:0,puzzles:0,streak:0,lastPuzzle:''})};
 const THEMES={ocean:['Ocean','#eaf6ff','#3a8fd6'],candy:['Candy','#ffe3f1','#e0529c'],sunset:['Sunset','#ffe9b8','#f2733a'],moss:['Moss','#e4ecc9','#5e8f4a'],violet:['Violet','#ece4ff','#7c5ce0'],walnut:['Walnut','#f0d9b5','#a1703f']};
 const PCS={ivory:['Ivory and Ink','#fff7e0','#1c1c24','#1b1b1b','#f4f4f4'],gold:['Gold and Navy','#ffd34d','#1d2b64','#5b3a00','#cfe0ff'],pink:['Pink and Teal','#ff8fc7','#0e7c86','#5a0f3a','#c9fbff']};
-const NAV=[['play','⚔','Play'],['puzzles','✦','Puzzles'],['learn','♗','Learn'],['analysis','∑','Analysis'],['watch','▶','Watch'],['social','☺','Social'],['coach','🎓','Coach']];
-const MBLURB={play:'Pick a bot, a color and a clock',puzzles:'Rated puzzles and Puzzle Rush',learn:'Train openings with spaced repetition',analysis:'Engine eval, top lines, FEN import',watch:'Live-style games to follow',social:'10,000,000 players, 400 clubs, friends',coach:'Get feedback on any game you played'};
+const NAV=[['play','⚔','Play'],['puzzles','✦','Puzzles'],['learn','♗','Learn'],['analysis','∑','Analysis'],['watch','▶','Watch'],['social','☺','Social'],['coach','🎓','Coach'],['endgames','♜','Endgames'],['tournament','🏆','Tournament'],['progress','📊','Progress']];
+const MBLURB={play:'Pick a bot, a color and a clock',puzzles:'Rated puzzles and Puzzle Rush',learn:'Train openings with spaced repetition',analysis:'Engine eval, top lines, FEN import',watch:'Live-style games to follow',social:'10,000,000 players, 400 clubs, friends',coach:'Get feedback on any game you played',endgames:'Practise king and rook endgames',tournament:'Play a local mini tournament',progress:'Missions, achievements and statistics'};
 let ac;function beep(f=440,d=.07){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.09,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 function applyLook(){const t=THEMES[S.theme],p=PCS[S.pcs],r=document.documentElement.style;
  r.setProperty('--light',t[1]);r.setProperty('--dark',t[2]);r.setProperty('--pw',p[1]);r.setProperty('--pb',p[2]);r.setProperty('--ow',p[3]);r.setProperty('--ob',p[4]);
@@ -274,7 +277,7 @@ const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':
 function buildNav(cur){
  $('#nav').innerHTML=NAV.map(([id,ic,l],i)=>`<button class="item" data-m="${id}" data-act="go" data-v="${id}" ${cur===id?'aria-current="page"':''} title="${l} (${i+1})"><span class="ico">${ic}</span><span class="lbl">${l}</span><kbd>${i+1}</kbd></button>`).join('');
  $('#tabs').innerHTML=NAV.map(([id,ic,l])=>`<button data-m="${id}" data-act="go" data-v="${id}" ${cur===id?'aria-current="page"':''}><span class="ico">${ic}</span>${l}</button>`).join('');
- $('#rail').classList.toggle('min',!!sto.g('gh.rail',false));$('#sndi').textContent=S.sound?'🔊':'🔇';$('#sndl').textContent=S.sound?'Sound on':'Sound off'}
+ $('#rail').classList.toggle('min',!!sto.g('gh.rail',false));$('#sndi').textContent=S.sound?'🔊':'🔇';$('#sndl').textContent=S.sound?'Sound on':'Sound off';const pb=$('#profileBtn');if(pb)pb.textContent=S.profile?'♙ '+S.profile.name:'♙ Profile / Log in'}
 const VIEWS={};
 function route(){clearT();const id=(location.hash||'#/').slice(2);buildNav(id);
  try{(VIEWS[id]||VIEWS.home)();applyLook()}catch(e){$('#view').innerHTML='<pre style="white-space:pre-wrap">'+e.stack+'</pre>'}}
@@ -295,12 +298,29 @@ ACT.draw=()=>{if(P.over||G.lock)return;const n=G.hist.length,no=t=>{say(t);G.msg
  if(e<=-150||(Math.abs(e)<=60&&Math.random()<(n>=60?.6:.35)))endGame('draw','Draw agreed.');
  else no(e>60?'I am doing well. No draw.':'I would rather play on.')};
 ACT.lnreset=()=>{sto.s('gh.srs',{});route()};
-ACT.zrand=()=>{Z.th=pick(PTH);VIEWS.puzzles()};
+ACT.zrand=()=>{Z.th=pick(PTH.filter(x=>x!=='All'));VIEWS.puzzles()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&ACT[b.dataset.act])ACT[b.dataset.act](b.dataset.v,b)});
 addEventListener('hashchange',route);
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
  if(e.key==='[')return ACT.col();const i=parseInt(e.key,10);if(i>=1&&i<=NAV.length)return ACT.go(NAV[i-1][0]);
  if(e.key==='f')ACT.flip();if(e.key==='z'||e.key==='ArrowLeft')ACT.undo()});
+
+/* ============ LOCAL PLAYER PROFILE ============ */
+const safeText=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ACT.saveprofile=()=>{const el=$('#nickname');if(!el)return;const name=el.value.trim();
+ if(!/^[A-Za-z0-9_]{2,16}$/.test(name)){const m=$('#profileMsg');if(m)m.textContent='Choose 2–16 letters, numbers or underscores.';return}
+ S.profile={name,created:S.profile?.created||Date.now()};sto.s('gh.profile',S.profile);buildNav('account');VIEWS.account()};
+ACT.guest=()=>{location.hash='#/';};
+ACT.logout=()=>{S.profile=null;sto.s('gh.profile',null);buildNav('account');VIEWS.account()};
+VIEWS.account=()=>{const p=S.profile;
+ $('#view').innerHTML=`<header class="top"><h1>${p?'Your Kingsley profile':'Welcome to Kingsley'}</h1><p>${p?'Your chess progress is saved on this device.':'Choose a chess nickname to make this device feel like your chess home.'}</p></header>
+ <div class="panel pad" style="max-width:620px">
+ ${p?`<div class="strip"><span class="av">♟️</span><div style="flex:1"><b>${safeText(p.name)}</b><div class="muted">Local player profile</div></div><span class="badge">Ready</span></div>
+ <h2 class="sec">Your progress</h2><table><tr><th>Chess rating</th><td>${S.rating}</td></tr><tr><th>Puzzle rating</th><td>${S.prating}</td></tr><tr><th>XP</th><td>${S.xp}</td></tr><tr><th>Saved on</th><td>This device only</td></tr></table>
+ <p class="muted">Your games and progress stay in this browser. They do not automatically transfer to another device.</p><button class="btn b4" data-act="logout">Log out on this device</button>`:
+ `<label for="email"><b>Email address (optional demo field)</b></label><input class="txt" id="email" type="email" maxlength="100" autocomplete="off" placeholder="player@example.com"><p class="muted">This is only a preview field. Kingsley does not send or save the email address. You can leave it blank and use a made-up nickname below.</p><label for="nickname"><b>Choose a chess nickname</b></label><input class="txt" id="nickname" maxlength="16" autocomplete="nickname" placeholder="For example: KnightFan7"><p class="muted">Use a made-up nickname. Don't enter your real name, school, address, phone number or password.</p><p class="muted" id="profileMsg" aria-live="polite"></p><div class="tools" style="padding-left:0"><button class="cta" data-act="saveprofile">Create local profile</button><button class="btn b1" data-act="guest">Continue as guest</button></div>`}
+ </div><p class="muted" style="max-width:620px;margin-top:14px">This is a free, device-only profile, not an online account. A parent or guardian should help if you ever add real online accounts or multiplayer.</p>`;
+};
 
 /* ============ HOME ============ */
 VIEWS.home=()=>{newG({});
@@ -345,18 +365,45 @@ function botAfter(){const x=stat(G.s);if(x.mate||x.stale)return endGame(x.stale?
  if(G.s.t===P.me){const h=G.hist[G.hist.length-1];say(h.san.endsWith('+')?P.bot.say[2]:h.cap?P.bot.say[1]:P.chat)}else botMove()}
 function botMove(){const g=G;G.lock=true;G.msg=`${P.bot.name} is thinking…`;render();
  setTimeout(()=>{if(G!==g||P.over)return;const m=pickMove(G.s,P.bot.lvl);G.lock=false;G.msg='';if(m)play(m)},450)}
-function endGame(r,why){P.over=r;G.lock=true;sto.s('gh.last',{fen:toFen(G.s0),moves:G.hist.map(h=>h.san),me:P.me,opp:P.bot.name});const d=r==='win'?15:r==='lose'?-15:0;S.rating=Math.max(100,S.rating+d);sto.s('gh.r',S.rating);
+function endGame(r,why){P.over=r;G.lock=true;S.stats.games++;S.stats[r==='win'?'wins':r==='lose'?'losses':'draws']++;S.xp+=r==='win'?25:r==='draw'?10:5;sto.s('gh.stats',S.stats);sto.s('gh.xp',S.xp);sto.s('gh.last',{fen:toFen(G.s0),moves:G.hist.map(h=>h.san),me:P.me,opp:P.bot.name});const d=r==='win'?15:r==='lose'?-15:0;S.rating=Math.max(100,S.rating+d);sto.s('gh.r',S.rating);
  G.msg=(why?why+' ':'')+(r==='win'?'You win! +15 rating.':r==='lose'?'You lost. -15 rating.':'Draw.');say(r==='win'?P.bot.say[3]:r==='lose'?P.bot.say[4]:'A draw. Fair enough.');render()}
 
 /* ============ PUZZLES ============ */
 const PZ=[
- {fen:'6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',th:'Back rank',r:800},
- {fen:'3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1',th:'Back rank',r:1000},
- {fen:'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 0 1',th:'Opening traps',r:900},
- {fen:'rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 1',th:'Opening traps',r:800},
- {fen:'6rk/6pp/8/6N1/8/8/8/7K w - - 0 1',th:'Smothered mate',r:1100},
- {fen:'7k/5Q2/6K1/8/8/8/8/8 w - - 0 1',th:'Endgames',r:700}];
-const PTH=['All','Back rank','Opening traps','Smothered mate','Endgames'];
+ {fen:'8/4N3/7k/4B3/6K1/8/2R5/8 w - - 0 1',th:'Rook teamwork',r:1100},
+ {fen:'k7/2K5/8/8/5B2/8/5P2/6R1 w - - 0 1',th:'Rook teamwork',r:1115},
+ {fen:'2R5/K7/8/8/8/8/R7/6k1 w - - 0 1',th:'Rook teamwork',r:1130},
+ {fen:'8/k7/3RN3/8/8/8/1RK1B3/8 w - - 0 1',th:'Rook teamwork',r:1145},
+ {fen:'1R6/8/8/k1K5/7R/4P3/2B5/8 w - - 0 1',th:'Rook teamwork',r:1160},
+ {fen:'8/R7/2R5/7k/8/5K2/1P3B2/8 w - - 0 1',th:'Rook teamwork',r:1175},
+ {fen:'1k6/8/1K6/7R/8/8/3B4/8 w - - 0 1',th:'Rook teamwork',r:1190},
+ {fen:'5k2/4R3/7N/1B6/2K5/7N/8/8 w - - 0 1',th:'Rook teamwork',r:1205},
+ {fen:'k6B/B7/1K6/8/2B5/8/8/8 w - - 0 1',th:'Bishop diagonals',r:1150},
+ {fen:'8/2PB4/1R6/8/K7/8/k7/5R2 w - - 0 1',th:'Bishop diagonals',r:1165},
+ {fen:'8/4B3/8/7R/k7/4P3/1K6/1B6 w - - 0 1',th:'Bishop diagonals',r:1180},
+ {fen:'4k3/2K4R/5R2/8/6B1/8/8/3B4 w - - 0 1',th:'Bishop diagonals',r:1195},
+ {fen:'2k5/K7/2BR4/8/8/2R5/5R2/8 w - - 0 1',th:'Bishop diagonals',r:1210},
+ {fen:'1B6/8/8/B7/5N1k/8/8/5KR1 w - - 0 1',th:'Bishop diagonals',r:1225},
+ {fen:'5K1k/5R2/4R3/8/1B6/8/8/8 w - - 0 1',th:'Bishop diagonals',r:1240},
+ {fen:'4B3/8/B7/8/B7/8/kBK5/8 w - - 0 1',th:'Bishop diagonals',r:1255},
+ {fen:'8/6N1/4KN2/8/7k/6R1/8/8 w - - 0 1',th:'Knight jumps',r:1200},
+ {fen:'6k1/R5B1/8/4B3/4N3/8/8/6K1 w - - 0 1',th:'Knight jumps',r:1215},
+ {fen:'7k/7P/3N1K2/7R/8/8/3P4/8 w - - 0 1',th:'Knight jumps',r:1230},
+ {fen:'B7/8/8/2B5/8/8/3N3k/2K3N1 w - - 0 1',th:'Knight jumps',r:1245},
+ {fen:'7k/1R5P/8/8/5N2/6R1/7K/8 w - - 0 1',th:'Knight jumps',r:1260},
+ {fen:'RR6/8/5N2/8/N7/8/8/k3K3 w - - 0 1',th:'Knight jumps',r:1275},
+ {fen:'8/8/6R1/8/1N6/5K2/8/R1N1k3 w - - 0 1',th:'Knight jumps',r:1290},
+ {fen:'3R2Nk/8/8/K7/6R1/8/8/8 w - - 0 1',th:'Knight jumps',r:1305},
+ {fen:'8/P7/8/K7/8/8/3B4/1R4Bk w - - 0 1',th:'Pawn promotion',r:1250},
+ {fen:'k7/2P5/8/7K/8/8/8/6BR w - - 0 1',th:'Pawn promotion',r:1265},
+ {fen:'4k1K1/PR6/8/8/8/8/8/8 w - - 0 1',th:'Pawn promotion',r:1280},
+ {fen:'3k4/1P6/3K4/8/8/1B6/1P6/8 w - - 0 1',th:'Pawn promotion',r:1295},
+ {fen:'k7/7P/1K6/8/3R4/8/8/8 w - - 0 1',th:'Pawn promotion',r:1310},
+ {fen:'8/2K3RP/7k/8/1N6/8/P7/8 w - - 0 1',th:'Pawn promotion',r:1325},
+ {fen:'6k1/R2P4/8/8/8/6K1/8/8 w - - 0 1',th:'Pawn promotion',r:1340},
+ {fen:'5k2/1P6/4K2P/6R1/4B3/8/8/8 w - - 0 1',th:'Pawn promotion',r:1355},
+];
+const PTH=['All','Rook teamwork','Bishop diagonals','Knight jumps','Pawn promotion'];
 let Z={mode:'rated',th:'All',streak:0,solved:0,strikes:0,run:false,tries:0};
 ACT.zmode=v=>{Z.mode=v;Z.run=false;VIEWS.puzzles()};ACT.zth=v=>{Z.th=v;VIEWS.puzzles()};
 ACT.znext=()=>loadPz();ACT.zhint=()=>{if(G&&Z.p&&!Z.done){const m=legal(G.s).find(m=>san(G.s,m,legal(G.s)).endsWith('#'));if(m){G.hint=m.f;render()}}};
@@ -364,17 +411,17 @@ ACT.zstart=()=>{Z.run=true;Z.solved=0;Z.strikes=0;Z.end=Date.now()+(Z.mode==='ru
  T.push(setInterval(()=>{const l=Z.end-Date.now(),e=$('#zt');if(e)e.textContent=fmt(l);if(l<=0)zEnd()},250))};
 function zEnd(){clearT();Z.run=false;G.lock=true;const k='gh.hs'+Z.mode,best=Math.max(sto.g(k,0),Z.solved);sto.s(k,best);G.msg=`Rush over. You solved ${Z.solved}. Best: ${best}.`;render();updPz()}
 VIEWS.puzzles=()=>{const rush=Z.mode!=='rated';
- $('#view').innerHTML=`<header class="top"><h1>Puzzles</h1><p>Find the checkmate. Puzzle rating <b id="zr">${S.prating}</b>.</p></header>
+ $('#view').innerHTML=`<header class="top"><h1>Puzzles</h1><p>32 fresh mate-in-one puzzles with rook teamwork, bishop diagonals, knight jumps and pawn promotions. No queen-and-king-only puzzles! Positions are shuffled and the last puzzle is avoided when possible. Puzzle rating <b id="zr">${S.prating}</b>.</p></header>
  ${chips('zmode',[['rated','🎯 Rated'],['rush3','⚡ Rush 3 min'],['rush5','⚡ Rush 5 min']],Z.mode)}<div style="height:10px"></div>${chips('zth',PTH.map(t=>[t,t]),Z.th)}<div style="height:10px"></div><button class="btn b5" data-act="zrand">🎲 Random theme</button><div style="height:16px"></div>
  ${boardPanel(`<button class="btn b2" data-act="zhint">💡 Hint</button><button class="btn b1" data-act="znext">⏭ ${rush?'Skip':'Next'}</button>${rush?`<button class="btn b3" data-act="zstart">▶ ${Z.run?'Restart':'Start'}</button>`:''}`)}
  <div class="panel pad" style="margin-top:14px" id="zinfo"></div>`;loadPz(rush&&!Z.run)};
-function loadPz(wait){const pool=PZ.filter(p=>Z.th==='All'||p.th===Z.th),p=pool[Math.random()*pool.length|0]||PZ[0],s=parseFen(p.fen);Z.p=p;Z.done=false;Z.tries=0;
- newG({s,side:s.t,flip:s.t==='b',lock:!!wait,msg:wait?'Press Start to begin the Rush.':`${s.t==='w'?'White':'Black'} to move. Find checkmate in one.`,onMove:pzMove});render();updPz()}
+function loadPz(wait){const pool=PZ.filter(p=>Z.th==='All'||p.th===Z.th),fresh=pool.filter(p=>p.fen!==Z.lastFen),bag=fresh.length?fresh:pool,p=bag[Math.random()*bag.length|0]||PZ[0],s=parseFen(p.fen);Z.lastFen=p.fen;Z.p=p;Z.done=false;Z.tries=0;
+ newG({s,side:s.t,flip:s.t==='b',lock:!!wait,msg:wait?'Press Start to begin the Rush.':`${s.t==='w'?'White':'Black'} to move. Find the winning checkmate in one move.`,onMove:pzMove});render();updPz()}
 function updPz(){const e=$('#zinfo');if(!e)return;const rush=Z.mode!=='rated';
  e.innerHTML=rush?`<b>Time</b> <span id="zt" class="clk">${Z.run?fmt(Z.end-Date.now()):'--'}</span> &nbsp; <b>Solved</b> ${Z.solved} &nbsp; <b>Strikes</b> ${'❌'.repeat(Z.strikes)||'none'} &nbsp; <span class="muted">Best: ${sto.g('gh.hs'+Z.mode,0)}</span>`:`<b>Streak</b> 🔥 ${Z.streak} &nbsp; <b>This puzzle</b> ${Z.p.th}, rated ${Z.p.r}`;
  const zr=$('#zr');if(zr)zr.textContent=S.prating}
 function pzMove(m,sn){const g=G;if(sn.endsWith('#')){Z.done=true;G.lock=true;
-  if(Z.mode==='rated'){const d=Math.max(5,Math.round((Z.p.r-S.prating)/25)+12-Z.tries*5);S.prating+=d;Z.streak++;G.msg=`Checkmate! +${d} rating.`}else{Z.solved++;G.msg='Checkmate!'}
+  S.stats.puzzles++;const today=new Date().toISOString().slice(0,10);if(S.stats.lastPuzzle!==today){const y=new Date(Date.now()-86400000).toISOString().slice(0,10);S.stats.streak=S.stats.lastPuzzle===y?S.stats.streak+1:1;S.stats.lastPuzzle=today;}S.xp+=10;sto.s('gh.stats',S.stats);sto.s('gh.xp',S.xp);if(Z.mode==='rated'){const d=Math.max(5,Math.round((Z.p.r-S.prating)/25)+12-Z.tries*5);S.prating+=d;Z.streak++;G.msg=`Checkmate! +${d} rating.`}else{Z.solved++;G.msg='Checkmate!'}
   sto.s('gh.pr',S.prating);beep(780,.2);render();updPz();if(Z.mode!=='rated')setTimeout(()=>{if(G===g&&Z.run)loadPz()},700);return}
  Z.tries++;G.lock=true;
  if(Z.mode==='rated'){Z.streak=0;if(Z.tries===1){S.prating=Math.max(100,S.prating-6);sto.s('gh.pr',S.prating)}G.msg='Not checkmate. Try again.'}
@@ -515,8 +562,13 @@ VIEWS.analysis=()=>{newG({onMove:anMove});
 
 /* ============ WATCH (simulated games) ============ */
 const mini=(s,last)=>{let h='';for(let i=0;i<64;i++){const p=s.b[i],r=i>>3,f=i&7;h+=`<div class="sq ${(r+f)%2?'d':''} ${last&&(last.f===i||last.t===i)?'last':''}">${p!=='.'?`<span class="p ${p<'a'?'w':'b'}">${GL[p.toLowerCase()]}\uFE0E</span>`:''}</div>`}return h};
-VIEWS.watch=()=>{const defs=[['NeonKnight',2,'Blitz_Queen',3,'Blitz 3+0'],['Rookie_Rex',3,'Pawn_Storm',3,'Rapid 10+0'],['Zugzwang_Zoe',2,'Gambit_Gary',2,'Bullet 1+0']].map(([a,la,b,lb,tc])=>({a,b,la,lb,tc,s:parseFen(START),last:null,n:0}));
- $('#view').innerHTML=`<header class="top"><h1>Watch</h1><p>Practice games between built-in players, played live in your browser. Not real broadcasts.</p></header><div class="mg">${defs.map((g,i)=>`<div class="card" style="--c:#b388ff"><div class="strip"><b>${g.b}</b><span class="muted">${g.tc}</span></div><div class="board" id="mb${i}"></div><div class="strip"><b>${g.a}</b><span class="clk" id="me${i}">0.0</span></div><p id="mt${i}"></p></div>`).join('')}</div>`;
+VIEWS.watch=()=>{const defs=[
+ ['NeonKnight',2,'Blitz_Queen',3,'Blitz 3+0'],['Rookie_Rex',3,'Pawn_Storm',3,'Rapid 10+0'],['Zugzwang_Zoe',2,'Gambit_Gary',2,'Bullet 1+0'],
+ ['CastleKing',3,'ForkFinder',3,'Rapid 5+3'],['QuietBishop',2,'StormyPawn',3,'Blitz 5+0'],['EndgameAce',4,'RookRoller',3,'Classical 15+10'],
+ ['KnightShift',3,'QueenBee',2,'Blitz 3+2'],['TacticTiger',4,'PinMaster',3,'Rapid 10+5'],['OpeningOwl',3,'CheckmateCat',3,'Bullet 2+1'],
+ ['SunnySide',2,'DarkSquare',2,'Casual'],['KingWalker',3,'PawnPilot',3,'Rapid 8+0'],['TheFianchetto',4,'SicilianStar',3,'Blitz 5+3']
+ ].map(([a,la,b,lb,tc])=>({a,b,la,lb,tc,s:parseFen(START),last:null,n:0}));
+ $('#view').innerHTML=`<header class="top"><h1>Watch</h1><p>Choose from 12 practice games between built-in players. Boards move automatically in your browser. These are pretend games, not real people or live broadcasts.</p></header><div class="mg">${defs.map((g,i)=>`<div class="card" style="--c:#b388ff"><div class="strip"><b>${g.b}</b><span class="muted">${g.tc}</span></div><div class="board" id="mb${i}"></div><div class="strip"><b>${g.a}</b><span class="clk" id="me${i}">0.0</span></div><p id="mt${i}"></p></div>`).join('')}</div>`;
  const paint=()=>defs.forEach((g,i)=>{$('#mb'+i).innerHTML=mini(g.s,g.last);const e=g.s.t==='w'?ev(g.s):-ev(g.s);$('#me'+i).textContent=(e>0?'+':'')+(e/100).toFixed(1);$('#mt'+i).textContent=`Move ${Math.floor(g.n/2)+1}, ${g.s.t==='w'?g.a:g.b} to play`});
  paint();T.push(setInterval(()=>{defs.forEach(g=>{const x=stat(g.s);if(x.L.length===0||g.n>140){g.s=parseFen(START);g.n=0;g.last=null;return}
   const m=pickMove(g.s,g.s.t==='w'?g.la:g.lb);g.s=make(g.s,m);g.last=m;g.n++});paint()},1300))};
@@ -661,6 +713,50 @@ VIEWS.social=()=>{const fr=sto.g('gh.fr',['TacticTom','EndgameElena']);PL.q='';P
  <h2 class="sec">Clubs</h2><input class="txt" aria-label="Search clubs" placeholder="Search ${CLUBX.length} clubs" oninput="CLq(this.value)"><div class="cards" id="clist">${clHTML()}</div>
  <div class="cards" style="margin-top:26px"><div class="card" style="--c:#3fb6ff"><h2>Friends</h2>${fr.map(f=>`<div class="line"><span style="flex:1">🙂 ${f}</span><button class="btn b4" style="padding:4px 10px;font-size:13px" data-act="rmf" data-v="${f}">Remove</button></div>`).join('')||'<p>No friends yet. Add players from the list above.</p>'}<input class="txt" id="fin" placeholder="Username"><button class="btn b1" data-act="addf">➕ Add friend</button></div>
  <div class="card" style="--c:#ff7eb6"><h2>Forum</h2>${FORUM.map(([t,n])=>`<div class="line"><span style="flex:1">${t}</span><span class="muted">${n} replies</span></div>`).join('')}</div></div>`;renderPl()};
+
+
+/* ============ KINGSLEY EXPANSION: ENDGAMES, TOURNAMENTS, PROGRESS ============ */
+const END_POS=[
+ {name:'Rook checkmate practice',fen:'k7/8/8/8/8/8/4K3/7R w - - 0 1',tip:'Use your rook to drive the king to the edge, then bring your king closer.'},
+ {name:'Queen and king mate',fen:'k7/8/8/8/8/8/4K3/7Q w - - 0 1',tip:'Use the queen to restrict the enemy king, then help with your king.'},
+ {name:'King and pawn',fen:'8/8/8/4k3/4P3/4K3/8/8 w - - 0 1',tip:'Think about opposition and whether the pawn can promote.'}
+];
+let EI=0,TOUR=sto.g('gh.tournament',{mode:'cup',round:0,score:0,active:false,played:0,results:[]});
+const TOUR_MODES={cup:{name:'Kingsley Cup',rounds:3,desc:'A quick 3-round challenge.'},sprint:{name:'Lightning Sprint',rounds:5,desc:'Five rounds against a changing lineup.'},marathon:{name:'Grand Masters Marathon',rounds:8,desc:'An 8-round chess adventure.'}};
+function saveTour(){TOUR.active=false;sto.s('gh.tournament',TOUR)}
+VIEWS.endgames=()=>{const x=END_POS[EI%END_POS.length];let ok=true;try{newG({s:parseFen(x.fen),side:'both',msg:x.tip})}catch(e){ok=false}
+ $('#view').innerHTML=`<header class="top"><h1>Endgame trainer</h1><p>Practise simple endgame ideas against yourself. Move either side and explore the position.</p></header>
+ <div class="chips">${END_POS.map((p,i)=>`<button data-act="endpick" data-v="${i}" aria-pressed="${i===EI}">${p.name}</button>`).join('')}</div>
+ <p class="muted">${x.tip}</p>${boardPanel(defTools)}<p class="muted">Try to find a plan. This practice board does not automatically grade every endgame position.</p>`;
+ if(ok)render()};
+ACT.endpick=v=>{EI=+v;VIEWS.endgames()};
+VIEWS.tournament=()=>{const mode=TOUR_MODES[TOUR.mode]||TOUR_MODES.cup,complete=TOUR.round>=mode.rounds,pct=Math.min(100,Math.round(TOUR.round/mode.rounds*100));
+ $('#view').innerHTML=`<header class="top"><h1>🏆 Tournaments</h1><p>Choose a challenge and play each round against Kingsley bots. These are private, local solo tournaments—not online events.</p></header>
+ <div class="cards">${Object.entries(TOUR_MODES).map(([k,m])=>`<button class="card" style="--c:${TOUR.mode===k?'#ffc93c':'#3fb6ff'};text-align:left;cursor:pointer;border:2px solid ${TOUR.mode===k?'var(--brass)':'transparent'}" data-act="tourmode" data-v="${k}"><h2>${k==='cup'?'🏆':k==='sprint'?'⚡':'♛'} ${m.name}</h2><p>${m.desc}</p><b>${m.rounds} rounds</b>${TOUR.mode===k?'<p class="tag ok">Selected</p>':''}</button>`).join('')}</div>
+ <div class="hero"><div class="card" style="--c:#ffc93c"><h2>${mode.name}</h2><p>Score: <b>${TOUR.score} / ${mode.rounds}</b></p><p>Games played: ${TOUR.played||0}</p><div class="bar"><i style="width:${pct}%"></i></div><p>${pct}% complete</p></div>
+ <div class="card" style="--c:#b388ff"><h2>${complete?'🎉 Tournament complete!':`Round ${TOUR.round+1} of ${mode.rounds}`}</h2><p>${complete?'Fantastic effort! Replay the format or choose another.':'Start your next game against a built-in bot.'}</p><button class="cta" data-act="tourstart">${complete?'Play again':'▶ Play next round'}</button></div></div>
+ <h2 class="sec">Tournament table</h2><div class="panel pad"><table><tr><th>Round</th><th>Opponent</th><th>Result</th><th>Points</th></tr>${Array.from({length:mode.rounds},(_,i)=>{const rec=(TOUR.results||[])[i];return `<tr><td>${i+1}</td><td>${rec?rec.bot:'—'}</td><td>${rec?rec.result:'Not played'}</td><td>${rec?rec.points:'—'}</td></tr>`}).join('')}</table></div>
+ <p class="muted">Scoring: win = 1 point, draw = ½ point, loss = 0 points. Your tournament progress is saved in this browser.</p><button class="btn b2" data-act="tourreset">↻ Reset this tournament</button>`};
+ACT.tourmode=v=>{if(!TOUR_MODES[v])return;TOUR={mode:v,round:0,score:0,active:false,played:0,results:[]};saveTour();VIEWS.tournament()};
+ACT.tourreset=()=>{TOUR={mode:TOUR.mode||'cup',round:0,score:0,active:false,played:0,results:[]};saveTour();VIEWS.tournament()};
+ACT.tourstart=()=>{const mode=TOUR_MODES[TOUR.mode]||TOUR_MODES.cup;if(TOUR.round>=mode.rounds){TOUR={mode:TOUR.mode,round:0,score:0,active:false,played:0,results:[]};}
+ const bot=BOTS[(TOUR.round+1)%BOTS.length];P.bot=bot;P.side='w';P.tc='0';P.stage='setup';TOUR.active=true;TOUR.currentBot=bot.name;saveTour();TOUR.active=true;location.hash='#/play';ACT.start()};
+const _endGame=endGame;
+endGame=function(r,why){if(P.over)return;_endGame(r,why);if(TOUR.active){const pts=r==='win'?1:r==='draw'?.5:0;TOUR.score+=pts;TOUR.played=(TOUR.played||0)+1;TOUR.results=TOUR.results||[];TOUR.results.push({bot:TOUR.currentBot||P.bot.name,result:r==='win'?'Win':r==='draw'?'Draw':'Loss',points:pts});TOUR.round++;TOUR.active=false;delete TOUR.currentBot;saveTour()}};
+VIEWS.progress=()=>{const st=S.stats,mode=TOUR_MODES[TOUR.mode]||TOUR_MODES.cup,srsCount=Object.keys(sto.g('gh.srs',{})).length,tourWins=(TOUR.results||[]).filter(x=>x.result==='Win').length,ach=[
+ ['🌱 First steps',st.games>=1,'Finish your first bot game'],['🧩 Curious mind',st.puzzles>=1,'Solve your first puzzle'],['🎯 Puzzle trio',st.puzzles>=3,'Solve 3 puzzles'],['🧠 Puzzle apprentice',st.puzzles>=5,'Solve 5 puzzles'],['🧠 Tactic hunter',st.puzzles>=10,'Solve 10 puzzles'],['🧠 Puzzle master',st.puzzles>=25,'Solve 25 puzzles'],['🔥 Three-day spark',st.streak>=3,'Build a 3-day puzzle streak'],['🔥 Week of chess',st.streak>=7,'Build a 7-day puzzle streak'],['🏆 Winning feeling',st.wins>=5,'Win 5 bot games'],['👑 Champion',st.wins>=10,'Win 10 bot games'],['🚀 Rising star',st.wins>=25,'Win 25 bot games'],['♟ Game explorer',st.games>=10,'Play 10 bot games'],['♟ Chess regular',st.games>=25,'Play 25 bot games'],['♟ Dedicated player',st.games>=50,'Play 50 bot games'],['📚 Opening student',srsCount>=1,'Practise an opening line'],['📚 Opening explorer',srsCount>=3,'Practise 3 opening lines'],['🎨 Style master',!!sto.g('gh.th',null),'Choose a board theme'],['⭐ 100 XP club',S.xp>=100,'Earn 100 XP'],['⭐ 500 XP club',S.xp>=500,'Earn 500 XP'],['⭐ 1,000 XP club',S.xp>=1000,'Earn 1,000 XP'],['🤝 Draw specialist',st.draws>=3,'Play 3 drawn games'],['🛡 Keep going',st.losses>=5,'Finish 5 games after a loss'],['🏅 Tournament player',(TOUR.played||0)>=1,'Play a tournament round'],['🥇 Tournament winner',tourWins>=1,'Win a tournament round'],['🏆 Full schedule',TOUR.round>=mode.rounds,'Complete your selected tournament']
+ ];
+ const today=new Date().toISOString().slice(0,10),mission1=st.lastPuzzle===today,mission2=st.games>0,mission3=st.puzzles>=3;
+ $('#view').innerHTML=`<header class="top"><h1>Your progress</h1><p>Build your chess skills one small mission at a time. Your progress stays on this device.</p></header>
+ <div class="hero"><div class="card" style="--c:#ffc93c"><h2>⭐ ${S.xp} XP</h2><p>Total experience points</p></div><div class="card" style="--c:#4cd97b"><h2>🔥 ${st.streak}-day streak</h2><p>Days with a solved puzzle</p></div><div class="card" style="--c:#3fb6ff"><h2>♟ ${S.rating}</h2><p>Bot-game rating</p></div></div>
+ <h2 class="sec">Daily missions</h2><div class="cards">
+ <div class="card"><h2>${mission1?'✅':'⬜'} Solve a puzzle</h2><p>${mission1?'Completed today!':'Solve one puzzle today.'}</p></div>
+ <div class="card"><h2>${mission2?'✅':'⬜'} Play a game</h2><p>${mission2?'You have played a bot game.':'Play a game against a bot.'}</p></div>
+ <div class="card"><h2>${mission3?'✅':'⬜'} Puzzle practice</h2><p>${st.puzzles} / 3 puzzles solved overall.</p></div></div>
+ <h2 class="sec">Statistics</h2><div class="panel pad"><table><tr><th>Games played</th><td>${st.games}</td></tr><tr><th>Wins</th><td>${st.wins}</td></tr><tr><th>Draws</th><td>${st.draws}</td></tr><tr><th>Losses</th><td>${st.losses}</td></tr><tr><th>Puzzles solved</th><td>${st.puzzles}</td></tr><tr><th>Puzzle rating</th><td>${S.prating}</td></tr><tr><th>XP</th><td>${S.xp}</td></tr></table></div>
+ <h2 class="sec">Achievements (${ach.filter(a=>a[1]).length}/${ach.length} unlocked)</h2><div class="cards">${ach.map(([n,yes,d])=>`<div class="card" style="--c:${yes?'#4cd97b':'#948f84'}"><h2>${yes?'🏅':'🔒'} ${n}</h2><p>${d}</p><span class="tag ${yes?'ok':''}">${yes?'Unlocked':'Locked'}</span></div>`).join('')}</div>
+ <h2 class="sec">Keep training</h2><div class="tiles"><button class="tile" data-act="go" data-v="puzzles"><span class="ico">✦</span><span><b>Daily puzzle</b><small>Earn 10 XP per solve</small></span></button><button class="tile" data-act="go" data-v="tournament"><span class="ico">🏆</span><span><b>Tournament</b><small>Choose a tournament and play</small></span></button><button class="tile" data-act="go" data-v="endgames"><span class="ico">♜</span><span><b>Endgames</b><small>Practise king and rook ideas</small></span></button></div>`;
+};
 
 buildNav('');route();
 </script>
